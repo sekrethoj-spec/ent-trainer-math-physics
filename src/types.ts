@@ -9,7 +9,7 @@ export type QuestionType = 'single' | 'context' | 'matching' | 'multiple';
 
 export type QuizMode = 'training' | 'exam' | 'mistakes';
 
-export type VariantFilter = 1 | 2 | 'all';
+export type VariantFilter = 1 | 2 | 3 | 4 | 'all';
 
 export type SubjectFilter = SubjectKey | 'all';
 
@@ -21,7 +21,7 @@ export interface SubjectMeta {
 }
 
 export interface VariantMeta {
-  variant: 1 | 2;
+  variant: 1 | 2 | 3 | 4;
   title: string;
   fullTitle: string;
   total_questions: number;
@@ -31,7 +31,7 @@ export interface VariantMeta {
 
 export interface BaseQuestion {
   id: string;
-  variant: 1 | 2;
+  variant: 1 | 2 | 3 | 4;
   subject: SubjectKey;
   type: QuestionType;
   points: 1 | 2;

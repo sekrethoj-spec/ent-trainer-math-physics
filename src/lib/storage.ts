@@ -31,6 +31,8 @@ export function loadState(): StoredState {
         selectedVariant:
           parsed.prefs?.selectedVariant === 1 ||
           parsed.prefs?.selectedVariant === 2 ||
+          parsed.prefs?.selectedVariant === 3 ||
+          parsed.prefs?.selectedVariant === 4 ||
           parsed.prefs?.selectedVariant === 'all'
             ? parsed.prefs.selectedVariant
             : 1,

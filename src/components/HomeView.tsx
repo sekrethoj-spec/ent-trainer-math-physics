@@ -4,6 +4,7 @@ import {
   Calculator,
   ChevronRight,
   Clock,
+  GraduationCap,
   Landmark,
   Layers,
   Play,
@@ -32,6 +33,7 @@ interface HomeViewProps {
   onVariantChange: (variant: VariantFilter) => void;
   onToggleShuffle: () => void;
   onStartQuiz: (subject: SubjectFilter) => void;
+  onStartFullEnt: () => void;
   onStartMistakes: () => void;
   onResumeSession: () => void;
   onDiscardSession: () => void;
@@ -67,6 +69,7 @@ export function HomeView({
   onVariantChange,
   onToggleShuffle,
   onStartQuiz,
+  onStartFullEnt,
   onStartMistakes,
   onResumeSession,
   onDiscardSession,
@@ -184,31 +187,62 @@ export function HomeView({
         </section>
       )}
 
+      {/* Prominent Full ENT button (all 5 subjects, authentic Exam mode) */}
+      <section className="mb-4">
+        <button
+          type="button"
+          onClick={onStartFullEnt}
+          className="flex min-h-18 w-full cursor-pointer select-none items-center justify-between gap-3 rounded-2xl bg-accent px-4 py-3.5 text-left text-white shadow-xs transition hover:bg-accent-hover active:scale-[0.99]"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/15">
+              <GraduationCap className="size-6" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[15px] font-bold leading-tight">
+                Пройти полный ЕНТ
+              </p>
+              <p className="mt-0.5 text-xs leading-snug text-white/85">
+                {variant === 'all'
+                  ? 'Все 5 предметов • случайный вариант • 120 вопр. • 4 ч'
+                  : `Все 5 предметов • Вариант ${variant} • 120 вопр. • 4 ч`}
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="size-5 shrink-0 text-white/85" />
+        </button>
+      </section>
+
       {/* Controls Card: Variant + Mode + Shuffle */}
       <section className="mb-4 rounded-2xl border border-line bg-surface p-4">
         <div className="mb-3">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
             Вариант
           </p>
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-surface-muted p-1">
-            {([1, 2, 'all'] as VariantFilter[]).map((v) => {
+          <div className="grid grid-cols-5 gap-1 rounded-xl bg-surface-muted p-1">
+            {([1, 2, 3, 4, 'all'] as VariantFilter[]).map((v) => {
               const active = variant === v;
               return (
                 <button
                   key={String(v)}
                   type="button"
                   onClick={() => onVariantChange(v)}
-                  className={`min-h-11 cursor-pointer select-none rounded-lg text-sm font-medium transition active:scale-[0.98] ${
+                  className={`min-h-11 cursor-pointer select-none rounded-lg px-1 text-xs font-medium transition active:scale-[0.98] sm:text-sm ${
                     active
                       ? 'bg-surface font-semibold text-ink shadow-xs'
                       : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
-                  {v === 'all' ? 'Оба (240)' : `Вариант ${v}`}
+                  {v === 'all' ? 'Все' : `Вар. ${v}`}
                 </button>
               );
             })}
           </div>
+          {variant === 'all' && (
+            <p className="mt-1.5 text-[11px] text-ink-muted">
+              Выбраны все 4 варианта ({dataset.meta.total_questions} заданий, {dataset.meta.max_score} баллов).
+            </p>
+          )}
         </div>
 
         <div className="mb-3">
@@ -316,8 +350,8 @@ export function HomeView({
               <div>
                 <p className="text-base font-semibold text-ink">
                   {variant === 'all'
-                    ? 'Все предметы (оба варианта)'
-                    : `Весь вариант ${variant}`}
+                    ? 'Все предметы (все 4 варианта)'
+                    : `Все предметы — Вариант ${variant}`}
                 </p>
                 <p className="mt-0.5 text-xs text-ink-secondary">
                   {overall.total} заданий • {overall.maxPoints} макс. баллов

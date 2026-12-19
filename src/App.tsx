@@ -60,7 +60,7 @@ export default function App() {
     (variant: VariantFilter, subject: SubjectFilter, mode: QuizMode): string => {
       if (mode === 'mistakes') return 'Работа над ошибками';
       const variantLabel =
-        variant === 'all' ? 'Оба варианта' : `Вариант ${variant}`;
+        variant === 'all' ? 'Все варианты' : `Вариант ${variant}`;
       if (subject === 'all') return `Полный тест • ${variantLabel}`;
       const found = dataset.subjects.find((s) => s.key === subject);
       return `${found?.title ?? subject} • ${variantLabel}`;
@@ -74,13 +74,15 @@ export default function App() {
       mode: QuizMode,
       variant: VariantFilter,
       subject: SubjectFilter,
-      customTitle?: string
+      customTitle?: string,
+      forceNoShuffle = false
     ) => {
       if (questionsList.length === 0) return;
 
-      const ordered = state.prefs.shuffle
-        ? shuffleArray(questionsList)
-        : questionsList;
+      const ordered =
+        !forceNoShuffle && state.prefs.shuffle
+          ? shuffleArray(questionsList)
+          : questionsList;
 
       const timeLimitSec = mode === 'exam' ? ordered.length * 120 : null;
       const session: ActiveSession = {
@@ -119,6 +121,24 @@ export default function App() {
     },
     [state.prefs.selectedVariant, selectedMode, startSessionWithQuestions]
   );
+
+  const handleStartFullEnt = useCallback(() => {
+    const selected = state.prefs.selectedVariant;
+    const targetVariant: 1 | 2 | 3 | 4 =
+      selected === 'all'
+        ? (([1, 2, 3, 4] as const)[Math.floor(Math.random() * 4)])
+        : selected;
+    const list = dataset.questions.filter((q) => q.variant === targetVariant);
+    // Authentic ENT order: all 5 subjects, Exam mode, 240 min (120 * 120s), no cross-subject shuffle
+    startSessionWithQuestions(
+      list,
+      'exam',
+      targetVariant,
+      'all',
+      `Полный ЕНТ • Вариант ${targetVariant}`,
+      true
+    );
+  }, [state.prefs.selectedVariant, startSessionWithQuestions]);
 
   const handleStartMistakes = useCallback(() => {
     const wrongQuestions = state.wrongIds
@@ -403,6 +423,7 @@ export default function App() {
             }))
           }
           onStartQuiz={handleStartQuiz}
+          onStartFullEnt={handleStartFullEnt}
           onStartMistakes={handleStartMistakes}
           onResumeSession={() => {
             if (state.activeSession) {
